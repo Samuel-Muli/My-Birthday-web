@@ -22,6 +22,8 @@ python tests/resilience.py
 
 Use the supplied settings and original media for the automated checks. The tests expect their names, dates, lengths and dimensions. A deliberate invalid byte range should return HTTP 416. A separate failure test deliberately requests absent files.
 
+The manifest intentionally uses the start URL as its default identity. An explicit relative ID can resolve to the origin root and collide with other apps hosted under different paths. The subdirectory tests check the computed ID, scope and launch URL together.
+
 ## Device checks
 
 Follow [the installation guide](../ANDROID_SETUP.md) on a physical Android device and iPhone. Verify the actual installation sheet, standalone launch, offline cold start, speaker output, rotation, large text and any APK build. Headless browser tests cannot verify those OS interactions.

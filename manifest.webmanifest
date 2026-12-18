@@ -2,7 +2,6 @@
   "name": "Birthday Surprise",
   "short_name": "Birthday",
   "description": "A personal birthday countdown, photo album and celebration.",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

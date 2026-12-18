@@ -3,7 +3,7 @@ importScripts("./settings.js");
 
 // Increment for every release. The previous worker keeps open shows on their
 // own revision until the last window using it closes.
-const VERSION = "2";
+const VERSION = "3";
 const scope = self.registration.scope;
 const prefix = "birthday:" + scope + ":";
 const shell = prefix + "shell-" + VERSION;

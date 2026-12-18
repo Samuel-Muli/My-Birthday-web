@@ -26,6 +26,8 @@ def check(browser, root, base):
     page.set_default_timeout(9000)
     page.goto(base)
     page.wait_for_function("!!navigator.serviceWorker.controller")
+    metadata = context.new_cdp_session(page).send("Page.getAppManifest")["manifest"]
+    assert metadata["startUrl"] == metadata["scope"] == metadata["id"] == base, metadata
     assert page.evaluate("document.body.classList.contains('reduced')")
     page.tap("#options")
     # Headless Chromium cannot present a real OS install sheet. Exercise just

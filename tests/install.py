@@ -15,6 +15,10 @@ def check(profile, server):
     page = profile.pages[0]
     page.goto(url)
     page.wait_for_function("!!navigator.serviceWorker.controller")
+    client = profile.new_cdp_session(page)
+    manifest = client.send("Page.getAppManifest")["manifest"]
+    assert manifest["id"] == manifest["scope"] == manifest["startUrl"] == url, manifest
+    assert not client.send("Page.getInstallabilityErrors")["installabilityErrors"]
     browser = profile.browser.new_browser_cdp_session()
     app = {"manifestId": url}
     browser.send("PWA.install", {**app, "installUrlOrBundleUrl": url})
