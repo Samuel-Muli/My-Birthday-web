@@ -1,0 +1,51 @@
+"""Install the exported app in a temporary full Chrome profile, then remove it."""
+
+import os
+import tempfile
+import threading
+from functools import partial
+from http.server import ThreadingHTTPServer
+
+from browser import ROOT, QuietHandler
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(profile, server):
+    url = f"http://127.0.0.1:{server.server_port}/dist/"
+    page = profile.pages[0]
+    page.goto(url)
+    page.wait_for_function("!!navigator.serviceWorker.controller")
+    browser = profile.browser.new_browser_cdp_session()
+    app = {"manifestId": url}
+    browser.send("PWA.install", {**app, "installUrlOrBundleUrl": url})
+    try:
+        browser.send("PWA.getOsAppState", app)
+        print("Chrome installed the exported PWA.")
+        # No open app tab or HTTP server should be needed for a cold launch.
+        page.goto("about:blank")
+        server.shutdown()
+        with profile.expect_page(timeout=20000) as opened:
+            browser.send("PWA.launch", app)
+        window = opened.value
+        expect(window.locator("#welcome")).to_be_visible()
+        assert window.evaluate("matchMedia('(display-mode: standalone)').matches")
+        window.click("#stats")
+        expect(window.locator("#statsGrid button")).to_have_count(6)
+        print("Offline standalone launch and age stats passed.")
+    finally:
+        browser.send("PWA.uninstall", app)
+
+
+if __name__ == "__main__":
+    handler = partial(QuietHandler, directory=str(ROOT))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        with tempfile.TemporaryDirectory() as data:
+            context = pw.chromium.launch_persistent_context(
+                data, headless=False, executable_path=os.environ["BROWSER_BIN"]
+            )
+            try:
+                check(context, server)
+            finally:
+                context.close()
+                server.shutdown()

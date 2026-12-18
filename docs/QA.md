@@ -25,3 +25,7 @@ Use the supplied settings and original media for the automated checks. The tests
 ## Device checks
 
 Follow [the installation guide](../ANDROID_SETUP.md) on a physical Android device and iPhone. Verify the actual installation sheet, standalone launch, offline cold start, speaker output, rotation, large text and any APK build. Headless browser tests cannot verify those OS interactions.
+
+## Installed desktop Chrome
+
+The [browser workflow](../.github/workflows/browser.yml) also runs `node tools/export.mjs` and `python tests/install.py` in a graphical environment. The installation test needs a full Chrome executable in `BROWSER_BIN` with the DevTools PWA domain. It uses a temporary browser profile, installs the exported subdirectory, stops the server, launches the app in standalone mode, checks the age controls and removes the test installation.
