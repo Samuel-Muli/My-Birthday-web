@@ -23,10 +23,19 @@
     } catch { help.textContent = "Use the browser’s menu to install this app."; }
     prompt = null;
   };
+  if (window.Capacitor?.isNativePlatform?.()) {
+    help.hidden = true;
+    status.textContent = "The Android package includes the app and its media.";
+    return;
+  }
   if (!("serviceWorker" in navigator) || !isSecureContext || location.protocol === "file:") return;
   status.textContent = "Preparing offline access…";
   navigator.serviceWorker.register("./sw.js", { updateViaCache:"none" }).then(async registration => {
+    const delayed = setTimeout(() => {
+      status.textContent = "Still preparing offline access. Check the connection and reload if needed.";
+    }, 20000);
     const ready = await navigator.serviceWorker.ready;
+    clearTimeout(delayed);
     function update() {
       help.textContent = "Update ready. Close all birthday windows and reopen to update. Save media again after updating.";
     }
