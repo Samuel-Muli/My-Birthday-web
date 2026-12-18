@@ -1,0 +1,16 @@
+{
+  "name": "Birthday Surprise",
+  "short_name": "Birthday",
+  "description": "A personal birthday countdown, photo album and celebration.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#07132c",
+  "background_color": "#07132c",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
