@@ -1,6 +1,7 @@
 """Integration checks with the supplied settings. No external server or profile needed."""
 
 import os
+import tempfile
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -30,7 +31,8 @@ def check(page, url, disconnect):
     cdp = page.context.new_cdp_session(page)
     manifest = cdp.send("Page.getAppManifest")
     assert not manifest["errors"], manifest["errors"]
-    assert not cdp.send("Page.getInstallabilityErrors")["installabilityErrors"]
+    issues = cdp.send("Page.getInstallabilityErrors")["installabilityErrors"]
+    assert not issues, issues
     print("Manifest and Chromium installability checks passed")
     page.clock.set_fixed_time("2026-03-28T20:59:59Z")
     page.reload()
@@ -150,13 +152,13 @@ if __name__ == "__main__":
     handler = partial(QuietHandler, directory=str(ROOT))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as playwright:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        browser = playwright.chromium.launch(executable_path=os.getenv("BROWSER_BIN"))
-        try:
-            check(
-                browser.new_page(timezone_id="Africa/Nairobi"),
-                f"http://127.0.0.1:{server.server_port}/",
-                server.shutdown,
+        # Private browser contexts can disallow installation even for a valid site.
+        with tempfile.TemporaryDirectory() as data:
+            context = playwright.chromium.launch_persistent_context(
+                data, executable_path=os.getenv("BROWSER_BIN"), timezone_id="Africa/Nairobi"
             )
-        finally:
-            browser.close()
-            server.shutdown()
+            try:
+                check(context.pages[0], f"http://127.0.0.1:{server.server_port}/", server.shutdown)
+            finally:
+                context.close()
+                server.shutdown()
