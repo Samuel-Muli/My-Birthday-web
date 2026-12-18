@@ -1,383 +1,87 @@
-# 🎂 Birthday Surprise App
+# Birthday Surprise for the web
 
-A multi-platform birthday surprise application for **Samuel** — featuring an animated countdown, photo slideshow, video playback, confetti, and interactive age statistics.
+A personal countdown, photo album and birthday film set against a lantern-lit lake. The page runs on a static host with HTML, CSS and JavaScript. Fonts, artwork and media are local.
 
-Three versions exist — desktop (Python/Tkinter), web, and Android. This README covers all of them.
+![The birthday greeting in Chromium, with the music, exit and skip controls](docs/celebration.jpg)
 
----
+Use **Preview surprise** to run the full sequence on any date. On the birthday, the countdown becomes **Open surprise**. The show includes a five-second count, a greeting, the recipient’s name, a shuffled album, the film and a confetti finale. The [Tkinter desktop app](https://github.com/Samuel-Muli/Birthday) has its own settings and build.
 
-## 📁 Project Structure
+## Run locally
 
-```
-Birthday/
-├── birth.py                           # Desktop app (Python)
-├── birth.spec                         # PyInstaller build spec
-├── index.html                         # Web & Android app
-├── aa.jpg                             # Slideshow image 1
-├── bb.jpg                             # Slideshow image 2
-├── cc.jpg                             # Slideshow image 3
-├── Rayvanny_Happy Birthday.mp4        # Birthday video
-└── Rayvanny_Happy Birthday.mp3        # Background music
+Clone the repository and start any static server from its root. This example uses Python 3. No package installation or build is required for the app.
+
+```sh
+git clone https://github.com/Samuel-Muli/My-Birthday-web.git
+cd My-Birthday-web
+python -m http.server 8080 --bind 127.0.0.1
 ```
 
-> **Note:** Media files (images, video, music) are **not** included in the repository. Add your own files with the exact names above, or update the filenames in the config section of `birth.py` / `index.html`.
+Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). Use `python3` or `py` if that is your Python command. Opening the HTML file directly supports a basic local preview. Use localhost or HTTPS for the service worker.
 
----
+## Use the show
 
-## ✨ Features
-
-| Feature | Desktop | Web / Android |
-|---|:---:|:---:|
-| Animated star-field waiting screen | ✅ | ✅ |
-| Days-to-birthday countdown | ✅ | ✅ |
-| Interactive age stat cards | ✅ | ✅ |
-| Animated figlet/large text countdown | ✅ | ✅ |
-| Photo slideshow | ✅ | ✅ |
-| Video playback | ✅ | ✅ |
-| Background music | ✅ | ✅ |
-| Confetti finale | ✅ | ✅ |
-| Age in years / months / weeks / days / hours / seconds | ✅ | ✅ |
-| Skip button | ✅ | ✅ |
-| Replay | ✅ | ✅ |
-| Keyboard shortcuts | ✅ | — |
-| Works offline | ✅ | ✅ |
-| Installable on Android | — | ✅ |
-
----
-
----
-
-# 🖥️ Desktop Version (Python)
-
-> Source: `birth.py` · Build spec: `birth.spec` · [GitHub Repository](https://github.com/Samuel-Muli/Birthday)
-
-## Prerequisites
-
-| Requirement | Version | Notes |
-|---|---|---|
-| Python | 3.10+ | 3.14 tested |
-| VLC media player 64 bit | Latest | Must be installed system-wide |
-| pip packages | — | See below |
-
-## Installation
-
-**1. Clone the repository**
-```bash
-git clone https://github.com/your-username/your-repo.git
-cd your-repo
-```
-
-**2. Create a virtual environment (recommended)**
-```bash
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
-```
-
-**3. Install dependencies**
-```bash
-pip install pillow python-vlc pyfiglet
-```
-
-**4. Add your media files**
-
-Place the following files in the same folder as `birth.py`:
-```
-aa.jpg
-bb.jpg
-cc.jpg
-Rayvanny_Happy Birthday.mp4
-Rayvanny_Happy Birthday.mp3
-```
-
-**5. Run**
-```bash
-python birth.py
-```
-
-## Configuration
-
-Open `birth.py` and edit the block at the top:
-
-```python
-BIRTHDAY_NAME    = "SAMUEL"            # Name to display
-DATE_OF_BIRTH    = date(2000, 3, 29)   # date(YYYY, MM, DD)
-
-IMAGE_FILES      = ["aa.jpg", "bb.jpg", "cc.jpg"]
-VIDEO_FILE       = "Rayvanny_Happy Birthday.mp4"
-MUSIC_FILE       = "Rayvanny_Happy Birthday.mp3"
-COUNTDOWN_START  = 5                   # seconds in countdown
-IMAGE_DISPLAY_MS = 2000                # ms per slideshow image
-TEXT_DISPLAY_MS  = 2000                # ms each text message shows
-```
-
-## Keyboard Shortcuts
+- **Age stats** displays six live totals. Choose any card to cycle the order. The same cards appear in the finale.
+- **Music** toggles the soundtrack. Starting the surprise requests playback unless you have switched the music off. **Settings** includes volume, reduced motion and offline access.
+- **Pause** holds the current photo. Move backward or forward without resuming. **Skip** advances one stage. **Exit** returns to the countdown.
+- The film uses the browser’s controls. The soundtrack stops before the film. If autoplay is blocked, press play in the video. **Play again** restarts the opening sequence.
 
 | Key | Action |
-|---|---|
-| `Esc` | Quit |
-| `Space` | Pause / resume video |
-| `F` | Toggle fullscreen |
-| `P` | Pause / resume slideshow |
-| `M` | Toggle background music |
+| --- | --- |
+| Tab, Shift+Tab, Enter | Navigate and activate controls |
+| M / F | Music / fullscreen when available |
+| S / Esc | Skip the stage / close a dialog or return to the start |
+| P, Left, Right | Pause or resume photos, previous photo, next photo |
+| Space | Play or pause video when a button is not focused |
 
-## Building a Standalone Executable (.exe / binary)
+## Personalize
 
-Uses the included `birth.spec` file with PyInstaller:
+Edit [settings.js](settings.js). This is a public static application. Anyone with the URL can read the settings and request the media, including original image metadata. Use files you have permission to publish.
 
-```bash
-pip install pyinstaller
-pyinstaller birth.spec
-```
+| Field | Meaning |
+| --- | --- |
+| `name`, `dob` | Recipient and local birth date, YYYY-MM-DD. The original web date is March 29. The separate desktop setting is March 25. |
+| `message` | Finale text. Use `{name}` for the display name. |
+| `photos` | An array of objects with `src`, optional `preview` and descriptive `alt` text. Use local, case-sensitive paths. When changing a photo, also update or remove its preview. |
+| `music`, `video` | Paths relative to the project root. An empty string disables that media item. |
+| `countdownFrom`, `slideMs`, `textMs` | Count in seconds and photo and greeting durations in milliseconds. |
+| `theme` | Light six-digit hex `accent`, `musicVolume` from 0 to 1, and `motion`. The initial motion setting respects the system preference. |
 
-The executable will be in `dist/birth.exe` (Windows) or `dist/birth` (Linux/macOS).
+The live clock uses local midnight. Completed years and months and calendar weeks and days are calculated separately from elapsed hours and seconds. As no birth time is provided, elapsed totals assume midnight. February 29 birthdays use March 1 in common years. The preview keeps the current age.
 
-> **Windows note:** If VLC is not found automatically, uncomment and set the path in `birth.py`:
-> ```python
-> os.add_dll_directory(r"C:\Program Files\VideoLAN\VLC")
-> ```
+## Hosting, installation and offline use
 
----
+Publish the repository root on an HTTPS static host such as GitHub Pages, or use the optional export below. Keep paths and filename case intact. The manifest and service worker are relative to the app folder, including when hosted under a subpath. Serve `sw.js` as JavaScript and allow byte ranges for efficient online video seeking.
 
----
+With Node.js installed, run `node tools/export.mjs` to collect only the app, local fonts and licenses, artwork, and configured media into a new `dist` directory. To avoid mixing releases, the exporter requires an unused destination. For another build, pass a fresh path such as `node tools/export.mjs dist-next`. Upload the **contents** of that directory.
 
-# 🌐 Web Version
+1. Load the site online and check **Settings → Offline access**. The worker caches the small application files first.
+2. Choose **Save photos, music & video** while connected. This downloads about 87 MB with the supplied files. Wait for the saved confirmation.
+3. Disconnect and reopen the page. Test the slideshow and seek inside the video. **Remove saved media** frees the optional storage.
+4. In Android Chrome, use **Install app** in Settings when offered, or the browser’s install menu. See [Android and iPhone installation](ANDROID_SETUP.md) for home-screen setup and optional Android packaging.
 
-> Source: `index.html` (single self-contained file — no server, no build step)
+For each release, increase `VERSION` in [sw.js](sw.js) and deploy all changes together. Close all app tabs and standalone windows, then reopen online. The new worker cleans up previous caches for this installation. Download media again after an update. Browser storage can also be cleared or evicted independently.
 
-## Quick Start (local)
+## Files and tests
 
-1. Place `index.html` in the same folder as your media files
-2. Open `index.html` directly in any modern browser
+| Path | Role |
+| --- | --- |
+| [index.html](index.html), [style.css](style.css) | Semantic screens, responsive layouts and motion preferences |
+| [js/time.js](js/time.js), [js/app.js](js/app.js) | Dates, timers, playback, controls and stage transitions |
+| [js/effects.js](js/effects.js) | Stars and time-limited confetti |
+| [js/offline.js](js/offline.js), [sw.js](sw.js), [manifest.webmanifest](manifest.webmanifest) | Install events, downloads, offline ranges and release updates |
+| [assets](assets) | App icons, portrait and wide artwork, photo previews, Playfair Display and DM Sans with OFL licenses |
+| [tools/export.mjs](tools/export.mjs), [tests](tests) | Optional staging and regression checks |
 
-```
-Birthday/
-├── index.html
-├── aa.jpg
-├── bb.jpg
-├── cc.jpg
-├── Rayvanny_Happy Birthday.mp4
-└── Rayvanny_Happy Birthday.mp3
-```
+The repository includes `aa.jpg`, `bb.jpg`, `cc.jpg`, `dd.jpg`, `ee.jpg`, `ff.jpg`, `Rayvanny_Happy Birthday.mp3` and `Rayvanny_Happy Birthday.mp4`. The three largest photos have lighter WebP previews. Each original remains available as a fallback.
 
-> **Chrome note:** Chrome blocks local media autoplay. Use Firefox for local testing, or run a simple local server:
-> ```bash
-> # Python (any OS)
-> python -m http.server 8080
-> # then open http://localhost:8080
-> ```
+See [the audit and QA guide](docs/QA.md) for the test commands and coverage.
 
-## Hosting Online (recommended)
+## Troubleshooting
 
-Any static host works. The easiest free options:
+- **No audio** — Use the music button after interacting with the page. Check device volume. Some mobile browsers give the hardware controls priority over software volume.
+- **Film unavailable** — Verify MP4 access and H.264/AAC support. Retry, use a compatible browser, or skip to the finale.
+- **Offline download fails** — Free storage, verify every configured path and retry while online. An incomplete set can resume from cached files.
+- **Old greeting or images** — Check the release version, close every app window and reopen. Update the corresponding preview when replacing an original.
+- **Install option missing** — Confirm HTTPS, the manifest and icons. Browser and platform support varies. A shortcut may open in a browser tab.
 
-### Netlify Drop (drag and drop, no account needed)
-1. Go to **[netlify.com/drop](https://app.netlify.com/drop)**
-2. Drag your entire `Birthday/` folder onto the page
-3. Netlify gives you a live URL instantly (e.g. `https://amazing-name-123.netlify.app`)
-4. Share the link — it opens in any browser, on any device
-
-### GitHub Pages (if files are in the repo)
-1. Push all files including media to your GitHub repo
-2. Go to **Settings → Pages → Source: main branch / root**
-3. Your app is live at `https://your-username.github.io/your-repo`
-
-### Other options
-- **Vercel** — `npx vercel` in the project folder
-- **Cloudflare Pages** — drag and drop at pages.cloudflare.com
-- **Firebase Hosting** — `firebase deploy`
-- **onrender** - i personally use this and has been good
-
-## Configuration
-
-Open `index.html` and edit the `CFG` object near the top of the `<script>` tag:
-
-```javascript
-const CFG = {
-  name:          "SAMUEL",
-  dob:           new Date(2000, 2, 29),   // month is 0-indexed: 2 = March
-  images:        ["aa.jpg","bb.jpg","cc.jpg"],
-  video:         "Rayvanny_Happy Birthday.mp4",
-  music:         "Rayvanny_Happy Birthday.mp3",
-  countdownFrom:  5,
-  slideMs:        3000,    // ms per image
-  textMs:         2500,    // ms per text screen
-};
-```
-
-> ⚠️ JavaScript months are 0-indexed: January = 0, February = 1, March = 2, etc.
-
----
-
----
-
-# 📱 Android Version
->I have not done this one but this are the steps incase you are really in to it
-> Built from `index.html` using **Capacitor** (recommended) or Cordova. No code changes needed — the web app is the Android app.
-
-## Option A — Add to Home Screen (PWA, easiest)
-
-No APK, no build tools. Works instantly.
-
-1. Host `index.html` + media files online (see Web → Hosting above)
-2. Open the URL in **Chrome** on the Android phone
-3. Tap **⋮ → Add to Home screen**
-4. The app installs as a full-screen icon with no browser UI
-
-This is the recommended path for personal use.
-
----
-
-## Option B — Build a Real APK with Capacitor
-
-### Prerequisites
-
-- [Node.js 18+](https://nodejs.org)
-- [Android Studio](https://developer.android.com/studio) (includes Java 17 & SDK)
-- A USB cable or Wi-Fi ADB for installation
-
-### Step 1 — Create the project
-
-```bash
-mkdir birthday-android && cd birthday-android
-npm init -y
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "Birthday Surprise" "com.samuel.birthday" --web-dir www
-```
-
-### Step 2 — Add your files
-
-```bash
-mkdir www
-cp /path/to/index.html                        www/
-cp /path/to/aa.jpg                            www/
-cp /path/to/bb.jpg                            www/
-cp /path/to/cc.jpg                            www/
-cp "/path/to/Rayvanny_Happy Birthday.mp4"     www/
-cp "/path/to/Rayvanny_Happy Birthday.mp3"     www/
-```
-
-### Step 3 — Add Android platform
-
-```bash
-npx cap add android
-npx cap sync
-```
-
-### Step 4 — Configure `capacitor.config.json`
-
-```json
-{
-  "appId": "com.samuel.birthday",
-  "appName": "Birthday Surprise",
-  "webDir": "www",
-  "server": { "androidScheme": "https" },
-  "android": {
-    "allowMixedContent": true,
-    "backgroundColor": "#000000"
-  }
-}
-```
-
-### Step 5 — Build in Android Studio
-
-```bash
-npx cap open android
-```
-
-Inside Android Studio:
-- **Build → Build Bundle(s) / APK(s) → Build APK(s)**
-- APK saved to: `android/app/build/outputs/apk/debug/app-debug.apk`
-
-### Step 6 — Install on phone
-
-**Via USB (ADB)**
-```bash
-adb install android/app/build/outputs/apk/debug/app-debug.apk
-```
-
-**Via file transfer**
-Copy the APK to the phone and open it. If prompted, enable **Install from unknown sources** in Settings → Security.
-
----
-
-## Option C — Apache Cordova (alternative)
-
-```bash
-npm install -g cordova
-cordova create birthday com.samuel.birthday "Birthday Surprise"
-cd birthday
-
-cp /path/to/index.html                    www/
-cp /path/to/*.jpg                         www/
-cp "/path/to/Rayvanny_Happy Birthday.mp4" www/
-cp "/path/to/Rayvanny_Happy Birthday.mp3" www/
-
-cordova platform add android
-cordova build android
-# APK: platforms/android/app/build/outputs/apk/debug/app-debug.apk
-```
-
----
-
-## Android Tips
-
-**Lock to portrait orientation**
-
-In `android/app/src/main/AndroidManifest.xml`, find the `<activity>` tag and add:
-```xml
-android:screenOrientation="portrait"
-```
-
-**Full immersive mode (hide status bar)**
-
-In `android/app/src/main/java/.../MainActivity.java`:
-```java
-import android.view.WindowManager;
-// inside onCreate():
-getWindow().setFlags(
-  WindowManager.LayoutParams.FLAG_FULLSCREEN,
-  WindowManager.LayoutParams.FLAG_FULLSCREEN
-);
-```
-
-**Custom app icon**
-
-Use Android Studio's **Image Asset** tool:
-Right-click `res/` → New → Image Asset → upload your image.
-
-**Splash screen**
-```bash
-npm install @capacitor/splash-screen
-npx cap sync
-```
-
----
-
----
-
-## 🐛 Troubleshooting
-
-| Problem | Solution |
-|---|---|
-| App crashes on first run (Python) | Known Python 3.14 / Tkinter quirk — just run again, fixed in latest code |
-| No sound / video on web (local) | Browser blocks local media. Use a local server or host online |
-| VLC not found (Windows) | Uncomment `os.add_dll_directory(...)` in `birth.py` and set path |
-| APK won't install | Enable "Install from unknown sources" in Android Settings → Security |
-| Images not loading | Check filenames match exactly (case-sensitive on Linux/Android) |
-| Slideshow shows blank on Android | Ensure images are inside the `www/` folder before `npx cap sync` |
-| `randint` error on waiting screen | Update to latest `birth.py` — fixed with deferred window init |
-
----
-
-## 📄 License
-
-Personal use. Media files (images, video, music) are not included and remain the property of their respective owners.
-
----
-
-*Made with ❤️ for Samuel's birthday.*
+Personal use. The supplied photos, music and video remain the property of their respective owners.
